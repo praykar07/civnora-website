@@ -7,7 +7,7 @@ service cloud.firestore {
     }
 
     // Core primitives
-    function incoming() {
+    function incoming() { // function call 
       return request.resource.data;
     }
 
