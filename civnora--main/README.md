@@ -2,7 +2,7 @@
 
 AI-powered multilingual civic issue detection, community prioritization, and municipal resolution platform built with React, Vite, Express, Leaflet/OpenStreetMap, Firebase (Auth, Firestore, Storage), and server-side Gemini Interactions API.
 
-## Languages Supported
+## Languages Supported// language options
 - English (`en`)
 - Hindi (`hi` — हिन्दी)
 - Marathi (`mr` — मराठी)
