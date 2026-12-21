@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-navy: #142B4A;
+  --color-navy-dark: #0E2038;
+  --color-royal: #2563EB;
+  --color-royal-hover: #1D4ED8;
+  --color-teal: #0D9488;
+  --color-canvas: #F5F7FA;
+  --color-surface: #FFFFFF;
+  --color-success: #16A34A;
+  --color-warning: #D97706;
+  --color-critical: #DC2626;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  font-family: var(--font-sans);
+  background-color: #F5F7FA;
+  color: #142B4A;
+  margin: 0;
+  padding: 0;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Leaflet overrides so popups match SmartCity Connect design language */
+.leaflet-container {
+  font-family: var(--font-sans) !important;
+  z-index: 1;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px !important;
+  box-shadow: 0 10px 25px -5px rgba(20, 43, 74, 0.16) !important;
+  border: 1px solid #E2E8F0 !important;
+  padding: 0 !important;
+}
+
+.leaflet-popup-content {
+  margin: 12px !important;
+  min-width: 240px !important;
+}

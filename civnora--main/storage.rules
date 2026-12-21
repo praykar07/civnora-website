@@ -1,0 +1,32 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isVerified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidImage() {
+      return request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|jpg|png|webp)');
+    }
+
+    // Citizen issue photo evidence (max 5MB, JPEG/PNG/WebP only)
+    match /issues/{issueId}/{fileName} {
+      allow read: if true;
+      allow create: if isVerified() && isValidImage();
+      allow delete: if isVerified();
+    }
+
+    // Officer resolution proof photos
+    match /resolutions/{issueId}/{fileName} {
+      allow read: if true;
+      allow create: if isVerified() && isValidImage();
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,528 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public citizen display profile without private PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": { "type": "string", "enum": ["citizen", "officer", "admin"] },
+        "city": { "type": "string", "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 80 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "civicPoints": { "type": "number" },
+        "issuesReported": { "type": "number" },
+        "issuesSupported": { "type": "number" },
+        "issuesConfirmed": { "type": "number" },
+        "language": { "type": "string", "enum": ["en", "hi", "mr", "es", "fr", "ta"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "civicPoints", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Private PII isolated strictly to the owning user and super admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "homeAddress": { "type": "string", "maxLength": 240 },
+        "emailNotifications": { "type": "boolean" },
+        "pushNotifications": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "emailNotifications", "pushNotifications", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Super admin role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedAt"]
+    },
+    "OfficerRecord": {
+      "title": "OfficerRecord",
+      "description": "Verified municipal authority officer record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "city": { "type": "string", "maxLength": 80 },
+        "badgeNumber": { "type": "string", "maxLength": 40 },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "departmentId", "city", "verified", "createdAt"]
+    },
+    "City": {
+      "title": "City",
+      "description": "Managed municipality or city region.",
+      "type": "object",
+      "properties": {
+        "cityId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "state": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "country": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["cityId", "name", "state", "country", "latitude", "longitude", "active", "createdAt"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Municipal department responsible for resolving specific civic issues.",
+      "type": "object",
+      "properties": {
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "city": { "type": "string", "maxLength": 80 },
+        "slaHours": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["departmentId", "name", "code", "slaHours", "active", "createdAt"]
+    },
+    "SystemSetting": {
+      "title": "SystemSetting",
+      "description": "Configurable ranking weights, severity rules, and platform flags.",
+      "type": "object",
+      "properties": {
+        "settingId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "supportWeight": { "type": "number" },
+        "severityWeight": { "type": "number" },
+        "recencyWeight": { "type": "number" },
+        "impactWeight": { "type": "number" },
+        "seeded": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["settingId", "updatedAt"]
+    },
+    "Issue": {
+      "title": "Issue",
+      "description": "Civic infrastructure complaint report.",
+      "type": "object",
+      "properties": {
+        "issueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 4, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "imageUrls": { "type": "array", "description": "Up to 4 validated image URLs." },
+        "videoUrl": { "type": "string", "maxLength": 500 },
+        "category": { "type": "string", "enum": ["roads", "garbage", "streetlight", "water", "drainage", "property", "traffic", "trees", "other"] },
+        "aiCategory": { "type": "string", "maxLength": 40 },
+        "aiSummary": { "type": "string", "maxLength": 500 },
+        "aiSeverityReason": { "type": "string", "maxLength": 500 },
+        "severity": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+        "isEmergency": { "type": "boolean" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "address": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "city": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 80 },
+        "pinCode": { "type": "string", "maxLength": 20 },
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["Submitted", "Under Review", "Verified", "Assigned", "Work in Progress", "Resolved", "Closed", "Rejected", "Reopened"] },
+        "likeCount": { "type": "number" },
+        "commentCount": { "type": "number" },
+        "followCount": { "type": "number" },
+        "affectedCitizens": { "type": "number" },
+        "smartScore": { "type": "number" },
+        "assignedDepartment": { "type": "string", "maxLength": 64 },
+        "assignedOfficer": { "type": "string", "maxLength": 128 },
+        "resolutionNote": { "type": "string", "maxLength": 800 },
+        "resolutionImageUrl": { "type": "string", "maxLength": 500 },
+        "rejectionReason": { "type": "string", "maxLength": 500 },
+        "estimatedResolutionDate": { "type": "string", "maxLength": 40 },
+        "reporterConfirmed": { "type": "boolean" },
+        "reopenReason": { "type": "string", "maxLength": 500 },
+        "isRecurring": { "type": "boolean" },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "resolvedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["issueId", "title", "description", "category", "severity", "isEmergency", "latitude", "longitude", "address", "city", "reporterId", "reporterName", "status", "likeCount", "commentCount", "followCount", "smartScore", "createdAt", "updatedAt"]
+    },
+    "IssueLike": {
+      "title": "IssueLike",
+      "description": "Single active support vote per authenticated user per issue.",
+      "type": "object",
+      "properties": {
+        "issueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["issueId", "userId", "createdAt"]
+    },
+    "IssueFollow": {
+      "title": "IssueFollow",
+      "description": "Subscription record for receiving status updates on an issue.",
+      "type": "object",
+      "properties": {
+        "issueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["issueId", "userId", "createdAt"]
+    },
+    "IssueComment": {
+      "title": "IssueComment",
+      "description": "Public citizen or officer comment on an issue.",
+      "type": "object",
+      "properties": {
+        "commentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "issueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorRole": { "type": "string", "enum": ["citizen", "officer", "admin"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["commentId", "issueId", "userId", "authorName", "authorRole", "content", "createdAt"]
+    },
+    "IssueHistory": {
+      "title": "IssueHistory",
+      "description": "Immutable status transition timeline entry.",
+      "type": "object",
+      "properties": {
+        "historyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "issueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "previousStatus": { "type": "string", "maxLength": 40 },
+        "newStatus": { "type": "string", "maxLength": 40 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByName": { "type": "string", "maxLength": 80 },
+        "explanation": { "type": "string", "maxLength": 600 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["historyId", "issueId", "previousStatus", "newStatus", "updatedBy", "timestamp"]
+    },
+    "InternalNote": {
+      "title": "InternalNote",
+      "description": "Authority-only internal investigation note hidden from citizens.",
+      "type": "object",
+      "properties": {
+        "noteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "issueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["noteId", "issueId", "authorId", "authorName", "content", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Per-user in-app notification record.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "issueId": { "type": "string", "maxLength": 128 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "userId", "senderId", "title", "message", "isRead", "createdAt"]
+    },
+    "ModerationReport": {
+      "title": "ModerationReport",
+      "description": "Flagged suspicious issue or inappropriate content report.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "issueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 4, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["Open", "Reviewed", "Dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "issueId", "reporterId", "reason", "status", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative action log.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "targetPath": { "type": "string", "maxLength": 200 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "actorId", "action", "summary", "timestamp"]
+    },
+    "Feedback": {
+      "title": "Feedback",
+      "description": "Citizen platform feedback, ratings, suggestions, and bug reports.",
+      "type": "object",
+      "properties": {
+        "feedbackId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "type": "string", "enum": ["general", "experience", "resolution", "feature", "bug"] },
+        "rating": { "type": "number" },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "pageContext": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["New", "Reviewed", "Planned", "Resolved"] },
+        "adminReply": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["feedbackId", "userId", "authorName", "category", "rating", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Granular RBAC staff role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 200 },
+        "adminRole": { "type": "string", "enum": ["super_admin", "city_admin", "department_admin", "regional_officer", "field_officer", "auditor"] },
+        "city": { "type": "string", "maxLength": 80 },
+        "departmentId": { "type": "string", "maxLength": 64 },
+        "region": { "type": "string", "maxLength": 80 },
+        "active": { "type": "boolean" },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "adminRole", "city", "active", "grantedBy", "createdAt", "updatedAt"]
+    },
+    "EmergencyAlert": {
+      "title": "EmergencyAlert",
+      "description": "Published municipal emergency alert with response tracking.",
+      "type": "object",
+      "properties": {
+        "alertId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "category": { "type": "string", "enum": ["Flood", "Power", "Water", "Traffic", "Fire", "Weather", "Health", "Other"] },
+        "severity": { "type": "string", "enum": ["Advisory", "High", "Critical", "Catastrophic"] },
+        "city": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "area": { "type": "string", "maxLength": 140 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "radiusMeters": { "type": "number" },
+        "assignedTeam": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["Active", "Responding", "Contained", "Resolved"] },
+        "broadcastCount": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["alertId", "title", "message", "category", "severity", "city", "latitude", "longitude", "radiusMeters", "status", "broadcastCount", "createdBy", "createdAt", "updatedAt"]
+    },
+    "InfrastructureProject": {
+      "title": "InfrastructureProject",
+      "description": "Civic infrastructure project with budget and milestone tracking.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "city": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "budgetAllocated": { "type": "number" },
+        "budgetSpent": { "type": "number" },
+        "progressPct": { "type": "number" },
+        "status": { "type": "string", "enum": ["Planned", "In Progress", "Delayed", "Completed", "On Hold"] },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "milestones": { "type": "array", "description": "Up to 15 milestones." },
+        "evidenceUrl": { "type": "string", "maxLength": 500 },
+        "isPublished": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "title", "description", "departmentId", "city", "budgetAllocated", "budgetSpent", "progressPct", "status", "latitude", "longitude", "isPublished", "createdBy", "createdAt", "updatedAt"]
+    },
+    "SlaPolicy": {
+      "title": "SlaPolicy",
+      "description": "Resolution SLA deadline policy by complaint category.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["roads", "garbage", "streetlight", "water", "drainage", "property", "traffic", "trees", "other"] },
+        "resolutionHours": { "type": "number" },
+        "warningThresholdPct": { "type": "number" },
+        "escalateToRole": { "type": "string", "enum": ["super_admin", "city_admin", "department_admin", "regional_officer", "field_officer", "auditor"] },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "resolutionHours", "warningThresholdPct", "escalateToRole", "updatedAt"]
+    },
+    "Escalation": {
+      "title": "Escalation",
+      "description": "Immutable escalation record for overdue complaints.",
+      "type": "object",
+      "properties": {
+        "escalationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "issueId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "issueTitle": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 40 },
+        "hoursOverdue": { "type": "number" },
+        "previousOwner": { "type": "string", "maxLength": 128 },
+        "escalatedToRole": { "type": "string", "enum": ["super_admin", "city_admin", "department_admin", "regional_officer", "field_officer", "auditor"] },
+        "escalatedToName": { "type": "string", "maxLength": 100 },
+        "reason": { "type": "string", "minLength": 4, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["Open", "Acknowledged", "Resolved"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["escalationId", "issueId", "issueTitle", "category", "hoursOverdue", "escalatedToRole", "escalatedToName", "reason", "status", "createdBy", "createdAt"]
+    },
+    "CivicPoll": {
+      "title": "CivicPoll",
+      "description": "Community poll or survey published by administrators.",
+      "type": "object",
+      "properties": {
+        "pollId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "question": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "city": { "type": "string", "maxLength": 80 },
+        "options": { "type": "array", "description": "2 to 6 choices." },
+        "voteCounts": { "type": "array", "description": "Matching vote totals per choice." },
+        "totalVotes": { "type": "number" },
+        "status": { "type": "string", "enum": ["Active", "Closed"] },
+        "closesAt": { "type": "string", "maxLength": 40 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pollId", "title", "question", "city", "options", "voteCounts", "totalVotes", "status", "createdBy", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Scheduled or published municipal announcement.",
+      "type": "object",
+      "properties": {
+        "announcementId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "body": { "type": "string", "minLength": 5, "maxLength": 1200 },
+        "city": { "type": "string", "maxLength": 80 },
+        "tone": { "type": "string", "enum": ["info", "warning", "success"] },
+        "scheduledFor": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Scheduled", "Published", "Archived"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["announcementId", "title", "body", "city", "tone", "status", "createdBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public citizen display profiles and civic impact leaderboard."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Owner/admin-only private PII (email, phone, notification settings)."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Super admin role assignments."
+    },
+    "/adminRoles/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Granular RBAC staff roles (city, department, regional, field, auditor)."
+    },
+    "/officers/{userId}": {
+      "schema": { "$ref": "#/entities/OfficerRecord" },
+      "description": "Verified municipal authority officer assignments."
+    },
+    "/cities/{cityId}": {
+      "schema": { "$ref": "#/entities/City" },
+      "description": "Managed cities and geographical coordinates."
+    },
+    "/departments/{departmentId}": {
+      "schema": { "$ref": "#/entities/Department" },
+      "description": "Municipal departments and SLA targets."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SystemSetting" },
+      "description": "Configurable ranking weights and system metadata."
+    },
+    "/issues/{issueId}": {
+      "schema": { "$ref": "#/entities/Issue" },
+      "description": "Civic infrastructure issues and smart ranking scores."
+    },
+    "/issues/{issueId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/IssueLike" },
+      "description": "Unique support votes per issue."
+    },
+    "/issues/{issueId}/follows/{userId}": {
+      "schema": { "$ref": "#/entities/IssueFollow" },
+      "description": "Issue follow subscriptions."
+    },
+    "/issues/{issueId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/IssueComment" },
+      "description": "Public issue comments."
+    },
+    "/issues/{issueId}/history/{historyId}": {
+      "schema": { "$ref": "#/entities/IssueHistory" },
+      "description": "Immutable issue status transition timeline."
+    },
+    "/issues/{issueId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/InternalNote" },
+      "description": "Authority-only internal notes hidden from citizens."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "In-app notifications strictly scoped to the recipient."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ModerationReport" },
+      "description": "Flagged suspicious issue reports for moderation."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable administrative audit logs."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/Feedback" },
+      "description": "Citizen platform feedback, ratings, suggestions, and bug reports."
+    },
+    "/emergencies/{alertId}": {
+      "schema": { "$ref": "#/entities/EmergencyAlert" },
+      "description": "Active and resolved emergency alerts."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/InfrastructureProject" },
+      "description": "Infrastructure & budget projects."
+    },
+    "/slaPolicies/{category}": {
+      "schema": { "$ref": "#/entities/SlaPolicy" },
+      "description": "Per-category SLA deadlines and escalation rules."
+    },
+    "/escalations/{escalationId}": {
+      "schema": { "$ref": "#/entities/Escalation" },
+      "description": "Escalation history for overdue complaints."
+    },
+    "/polls/{pollId}": {
+      "schema": { "$ref": "#/entities/CivicPoll" },
+      "description": "Community polls and surveys."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Scheduled and published public announcements."
+    }
+  }
+}
